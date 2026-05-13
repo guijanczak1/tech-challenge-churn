@@ -1,0 +1,33 @@
+[project]
+name = "tech-challenge-churn"
+version = "0.1.0"
+description = "Tech Challenge - Rede Neural para previsão de churn (Telco Customer Churn - IBM)"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas",
+  "numpy",
+  "scikit-learn",
+  "torch",
+  "mlflow",
+  "fastapi",
+  "uvicorn",
+  "pydantic",
+  "pandera",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "httpx",
+  "ruff",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+select = ["E", "F", "I", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
