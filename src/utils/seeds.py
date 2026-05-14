@@ -1,17 +1,14 @@
-import os
 import random
-
+import logging
 import numpy as np
 import torch
 
+logger = logging.getLogger(__name__)
 
-def set_seed(seed: int = 42) -> None:
-    """Fixa seeds para reprodutibilidade em Python, NumPy e PyTorch."""
-    os.environ["PYTHONHASHSEED"] = str(seed)
+
+def set_seeds(seed: int = 42) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
-
-    torch.backends.cudnn.deterministic = True
-    torch.backends.cudnn.benchmark = False
+    logger.info("Seeds fixadas: %d", seed)

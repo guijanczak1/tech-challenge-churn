@@ -3,20 +3,7 @@ __pycache__/
 *.ipynb_checkpoints
 .venv/
 .env
-
-# Dados
 data/raw/
-data/processed/
-data/external/
-
-# Modelos
-models/
-*.pkl
-*.pt
-
-# MLflow
 mlruns/
-
-# VSCode etc.
 .vscode/
 .idea/
