@@ -24,10 +24,13 @@ async def lifespan(app: FastAPI):
     """Carrega os artefatos no startup e os disponibiliza em ``app.state``."""
     configure_logging()
     logger.info("Iniciando API de churn — carregando artefatos…")
+    # Resolve e valida as configurações (threshold em [0, 1]) no startup.
+    settings = config.get_settings()
+    app.state.settings = settings
     app.state.model = ChurnModel.load(
-        preprocessor_path=config.PREPROCESSOR_PATH,
-        weights_path=config.MLP_WEIGHTS_PATH,
-        threshold=config.DEFAULT_THRESHOLD,
+        preprocessor_path=settings.preprocessor_path,
+        weights_path=settings.mlp_weights_path,
+        threshold=settings.threshold,
     )
     logger.info("API pronta.")
     yield
