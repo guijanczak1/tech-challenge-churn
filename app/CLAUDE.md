@@ -40,6 +40,13 @@ API FastAPI que **consome** os artefatos em `models/`. NÃO alterar
   tem ao menos 1 campo conhecido (evita warning falso quando a union testa um
   lote como cliente único).
 
+## Logging + latência (US-006)
+- `logging_config.configure_logging()` emite **key=value** estruturado:
+  `ts="..." level=... logger=... msg=...` (datefmt ISO-8601). Idempotente.
+- Middleware `log_request_latency` (`@app.middleware("http")` em `main.py`) mede
+  a duração de cada request, loga `method/path/status/latency_ms` e seta o header
+  `X-Process-Time-ms` na resposta. Em exceção: loga `request_failed` + relança.
+
 ## Convenções
 - O modelo carregado fica em `app.state.model` (instância de `ChurnModel`).
 - Threshold de negócio default = **0.45** (custo mínimo, `models/cost_analysis.csv`).

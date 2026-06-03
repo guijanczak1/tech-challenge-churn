@@ -8,10 +8,11 @@ Os endpoints ``/predict`` (US-004) e ``/health`` (US-005) usam esses artefatos.
 from __future__ import annotations
 
 import logging
+import time
 from contextlib import asynccontextmanager
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Request, status
+from fastapi import FastAPI, HTTPException, Request, Response, status
 
 from app import config
 from app.logging_config import configure_logging
@@ -86,6 +87,40 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def log_request_latency(request: Request, call_next) -> Response:
+    """Mede a latência de cada request, loga de forma estruturada e expõe header.
+
+    Loga método, rota, status e ``latency_ms`` (formato key=value) e devolve a
+    latência no header ``X-Process-Time-ms`` da resposta. A medição cobre o
+    request mesmo quando o handler levanta exceção (o tempo é logado e a
+    exceção é re-propagada para o tratamento padrão do FastAPI).
+    """
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        latency_ms = (time.perf_counter() - start) * 1000
+        logger.exception(
+            "request_failed method=%s path=%s latency_ms=%.2f",
+            request.method,
+            request.url.path,
+            latency_ms,
+        )
+        raise
+
+    latency_ms = (time.perf_counter() - start) * 1000
+    response.headers["X-Process-Time-ms"] = f"{latency_ms:.2f}"
+    logger.info(
+        "request method=%s path=%s status=%d latency_ms=%.2f",
+        request.method,
+        request.url.path,
+        response.status_code,
+        latency_ms,
+    )
+    return response
 
 
 @app.get(
