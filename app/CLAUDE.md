@@ -18,6 +18,16 @@ API FastAPI que **consome** os artefatos em `models/`. NÃO alterar
 - Categóricas (grupo "cat", 17): todas as demais — incluindo **Monthly Charges**
   (string com vírgula decimal, ex. `'19,85'`).
 
+## Schema de entrada (`app/schemas.py`)
+- `Customer`: 19 campos snake_case, cada um com `alias=` o nome raw da coluna
+  (com espaços); `populate_by_name=True`, `extra="ignore"` (extras logam
+  warning). Numéricos: `tenure_months`, `total_charges`. Os outros 17 são `str`
+  (inclusive `monthly_charges`). Campos sem default → faltando vira 422.
+- `Customer.to_feature_dict()` → `{raw_col: valor}` em `RAW_FEATURE_COLUMNS`.
+  Monte o DataFrame com isso e **reindex por `model.feature_names_in`** antes
+  de `transform`/`predict_proba`.
+- Lote: `PredictRequest(customers: list[Customer])`, 1..`MAX_BATCH_SIZE`(=1000).
+
 ## Convenções
 - O modelo carregado fica em `app.state.model` (instância de `ChurnModel`).
 - Threshold de negócio default = **0.45** (custo mínimo, `models/cost_analysis.csv`).
