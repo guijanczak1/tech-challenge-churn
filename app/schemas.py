@@ -119,9 +119,11 @@ class Customer(BaseModel):
     def _warn_unknown_columns(cls, data: object) -> object:
         """Loga (warning) colunas desconhecidas — elas são ignoradas."""
         if isinstance(data, dict):
-            known = set(RAW_FEATURE_COLUMNS) | {
-                f.alias for f in cls.model_fields.values() if f.alias
-            } | set(cls.model_fields.keys())
+            known = (
+                set(RAW_FEATURE_COLUMNS)
+                | {f.alias for f in cls.model_fields.values() if f.alias}
+                | set(cls.model_fields.keys())
+            )
             # Só avisa se o payload parece um cliente (tem ao menos um campo
             # conhecido). Isso evita ruído quando a union tenta validar um lote
             # (``{"customers": [...]}``) como se fosse um único cliente.

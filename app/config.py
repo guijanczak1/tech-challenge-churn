@@ -40,8 +40,7 @@ class Settings:
     def __post_init__(self) -> None:
         if not (0.0 <= self.threshold <= 1.0):
             raise ValueError(
-                "CHURN_THRESHOLD deve estar em [0, 1]; "
-                f"recebido {self.threshold!r}."
+                f"CHURN_THRESHOLD deve estar em [0, 1]; recebido {self.threshold!r}."
             )
 
 
@@ -53,9 +52,7 @@ def _resolve_threshold() -> float:
     try:
         return float(raw)
     except ValueError as exc:
-        raise ValueError(
-            f"CHURN_THRESHOLD inválido (não numérico): {raw!r}."
-        ) from exc
+        raise ValueError(f"CHURN_THRESHOLD inválido (não numérico): {raw!r}.") from exc
 
 
 def get_settings() -> Settings:

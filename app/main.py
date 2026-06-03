@@ -45,9 +45,7 @@ def _predict_customers(
     try:
         probs = model.predict_proba(frame)
     except Exception:
-        logger.exception(
-            "Falha na inferência de churn | batch_size=%d", len(customers)
-        )
+        logger.exception("Falha na inferência de churn | batch_size=%d", len(customers))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Erro ao processar a predição de churn.",

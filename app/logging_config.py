@@ -8,9 +8,7 @@ timestamp, nível, logger e mensagem. A aplicação usa exclusivamente ``logging
 import logging
 
 # Formato estruturado key=value: fácil de parsear (timestamp, nível, logger, msg).
-_LOG_FORMAT = (
-    'ts="%(asctime)s" level=%(levelname)s logger=%(name)s msg=%(message)s'
-)
+_LOG_FORMAT = 'ts="%(asctime)s" level=%(levelname)s logger=%(name)s msg=%(message)s'
 _DATE_FORMAT = "%Y-%m-%dT%H:%M:%S%z"
 
 _configured = False
