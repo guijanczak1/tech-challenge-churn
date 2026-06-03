@@ -28,6 +28,18 @@ API FastAPI que **consome** os artefatos em `models/`. NÃO alterar
   de `transform`/`predict_proba`.
 - Lote: `PredictRequest(customers: list[Customer])`, 1..`MAX_BATCH_SIZE`(=1000).
 
+## Endpoint `/predict` (US-004)
+- `POST /predict` aceita `Customer | PredictRequest` (union). Um cliente →
+  retorna `ChurnPrediction`; lote `{"customers": [...]}` → `PredictResponse`
+  (`predictions` alinhado à ordem da entrada).
+- Núcleo em `_predict_customers(model, customers)`: monta o DataFrame, reindexa
+  por `model.feature_names_in`, chama `predict_proba`, e label = `prob >= threshold`.
+- Erros de transform/inferência viram `HTTPException(500)` com mensagem genérica
+  (sem stack trace cru) e `logger.exception(...)`.
+- O `model_validator` de `Customer` só avisa de colunas extras quando o payload
+  tem ao menos 1 campo conhecido (evita warning falso quando a union testa um
+  lote como cliente único).
+
 ## Convenções
 - O modelo carregado fica em `app.state.model` (instância de `ChurnModel`).
 - Threshold de negócio default = **0.45** (custo mínimo, `models/cost_analysis.csv`).

@@ -122,8 +122,12 @@ class Customer(BaseModel):
             known = set(RAW_FEATURE_COLUMNS) | {
                 f.alias for f in cls.model_fields.values() if f.alias
             } | set(cls.model_fields.keys())
+            # Só avisa se o payload parece um cliente (tem ao menos um campo
+            # conhecido). Isso evita ruído quando a union tenta validar um lote
+            # (``{"customers": [...]}``) como se fosse um único cliente.
+            looks_like_customer = any(k in known for k in data)
             extras = [str(k) for k in data if k not in known]
-            if extras:
+            if extras and looks_like_customer:
                 logger.warning(
                     "Colunas desconhecidas ignoradas no input: %s",
                     ", ".join(sorted(extras)),
@@ -155,6 +159,58 @@ class PredictRequest(BaseModel):
             f"{MAX_BATCH_SIZE}). Acima do máximo retorna 422."
         ),
     )
+
+
+class ChurnPrediction(BaseModel):
+    """Resultado da predição de churn para um cliente.
+
+    - ``churn_probability``: probabilidade (sigmoid do logit) em [0, 1].
+    - ``churn_label``: ``True`` quando ``churn_probability >= threshold``
+      (cliente propenso a churn).
+    - ``threshold``: threshold de negócio efetivamente usado (default 0.45).
+    """
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "churn_probability": 0.7261,
+                "churn_label": True,
+                "threshold": 0.45,
+            }
+        }
+    )
+
+    churn_probability: float = Field(
+        ge=0.0,
+        le=1.0,
+        description="Probabilidade de churn em [0, 1].",
+    )
+    churn_label: bool = Field(
+        description="True = propenso a churn (probabilidade >= threshold).",
+    )
+    threshold: float = Field(
+        description="Threshold de negócio usado para definir o label.",
+    )
+
+
+class PredictResponse(BaseModel):
+    """Resposta de um lote: predições alinhadas à ordem da entrada."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "example": {
+                "predictions": [
+                    {
+                        "churn_probability": 0.7261,
+                        "churn_label": True,
+                        "threshold": 0.45,
+                    }
+                ]
+            }
+        }
+    )
+
+    predictions: list[ChurnPrediction]
 
 
 class HealthResponse(BaseModel):

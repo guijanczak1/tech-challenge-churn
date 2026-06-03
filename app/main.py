@@ -2,7 +2,7 @@
 
 Os artefatos (preprocessor + MLP) são carregados UMA vez no startup, via
 ``lifespan``, e guardados em ``app.state`` para reuso por toda requisição.
-Endpoints ``/predict`` e ``/health`` são adicionados em US-004/US-005.
+O endpoint ``/predict`` (US-004) usa esses artefatos; ``/health`` vem em US-005.
 """
 
 from __future__ import annotations
@@ -10,13 +10,55 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request, status
 
 from app import config
 from app.logging_config import configure_logging
 from app.model import ChurnModel
+from app.schemas import (
+    ChurnPrediction,
+    Customer,
+    PredictRequest,
+    PredictResponse,
+)
 
 logger = logging.getLogger(__name__)
+
+
+def _predict_customers(
+    model: ChurnModel, customers: list[Customer]
+) -> list[ChurnPrediction]:
+    """Roda a inferência para uma lista de clientes (ordem preservada).
+
+    Monta o ``DataFrame`` com as colunas na ordem/nomes esperados pelo
+    preprocessor, aplica ``transform`` + MLP + sigmoid e converte cada
+    probabilidade em label usando o threshold de negócio (``prob >= threshold``).
+    """
+    threshold = model.threshold
+    # DataFrame na ordem canônica e reindexado pelas colunas do preprocessor.
+    frame = pd.DataFrame([c.to_feature_dict() for c in customers])
+    frame = frame[model.feature_names_in]
+
+    try:
+        probs = model.predict_proba(frame)
+    except Exception:
+        logger.exception(
+            "Falha na inferência de churn | batch_size=%d", len(customers)
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Erro ao processar a predição de churn.",
+        ) from None
+
+    return [
+        ChurnPrediction(
+            churn_probability=float(prob),
+            churn_label=bool(prob >= threshold),
+            threshold=threshold,
+        )
+        for prob in probs
+    ]
 
 
 @asynccontextmanager
@@ -43,3 +85,27 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.post(
+    "/predict",
+    response_model=ChurnPrediction | PredictResponse,
+    summary="Prediz churn para um cliente ou um lote de clientes",
+)
+def predict(
+    payload: Customer | PredictRequest,
+    request: Request,
+) -> ChurnPrediction | PredictResponse:
+    """Prediz churn para um único cliente ou um lote.
+
+    - Corpo = um cliente (campos raw) → retorna um ``ChurnPrediction``.
+    - Corpo = ``{"customers": [...]}`` → retorna ``PredictResponse`` com a
+      lista de predições alinhada à ordem da entrada.
+    """
+    model: ChurnModel = request.app.state.model
+
+    if isinstance(payload, PredictRequest):
+        predictions = _predict_customers(model, payload.customers)
+        return PredictResponse(predictions=predictions)
+
+    return _predict_customers(model, [payload])[0]
