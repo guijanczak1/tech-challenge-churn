@@ -2,7 +2,7 @@
 
 Os artefatos (preprocessor + MLP) são carregados UMA vez no startup, via
 ``lifespan``, e guardados em ``app.state`` para reuso por toda requisição.
-O endpoint ``/predict`` (US-004) usa esses artefatos; ``/health`` vem em US-005.
+Os endpoints ``/predict`` (US-004) e ``/health`` (US-005) usam esses artefatos.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from app.model import ChurnModel
 from app.schemas import (
     ChurnPrediction,
     Customer,
+    HealthResponse,
     PredictRequest,
     PredictResponse,
 )
@@ -85,6 +86,30 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="Health check do serviço e dos artefatos",
+)
+def health(request: Request) -> HealthResponse:
+    """Indica se o serviço subiu e os artefatos foram carregados.
+
+    Não executa inferência nem depende de payload: apenas reflete o estado
+    resolvido no startup (``app.state``). ``model_loaded`` é ``True`` quando o
+    ``ChurnModel`` foi carregado com sucesso no ``lifespan``.
+    """
+    model = getattr(request.app.state, "model", None)
+    settings = getattr(request.app.state, "settings", None)
+    threshold = (
+        settings.threshold if settings is not None else config.get_settings().threshold
+    )
+    return HealthResponse(
+        status="ok",
+        model_loaded=model is not None,
+        threshold=threshold,
+    )
 
 
 @app.post(
