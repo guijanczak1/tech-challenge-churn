@@ -36,3 +36,4 @@ EXPOSE 8000
 # Sem --reload em container. Respeita $PORT (default 8000) para PaaS que
 # injetam a porta via env (ex.: Cloud Run, Render, Heroku).
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]
+

@@ -1,0 +1,15 @@
+pandas
+numpy
+scikit-learn
+torch
+mlflow
+fastapi
+uvicorn
+pydantic
+pandera
+python-dotenv
+
+[dev]
+pytest
+httpx
+ruff
