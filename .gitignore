@@ -7,3 +7,13 @@ data/raw/
 mlruns/
 .vscode/
 .idea/
+
+# Claude Code tooling
+.claude/
+
+# Ralph runtime artifacts (mantém prd.json, ralph.sh e CLAUDE.md versionados)
+scripts/**/.DS_Store
+scripts/ralph/.last-branch
+scripts/ralph/progress.txt
+scripts/ralph/archive/
+scripts/ralph/*

@@ -1,0 +1,19 @@
+Metadata-Version: 2.4
+Name: tech-challenge-churn
+Version: 0.1.0
+Summary: Tech Challenge - Rede Neural para previsão de churn (Telco Customer Churn - IBM)
+Requires-Python: >=3.10
+Requires-Dist: pandas
+Requires-Dist: numpy
+Requires-Dist: scikit-learn
+Requires-Dist: torch
+Requires-Dist: mlflow
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
+Requires-Dist: pydantic
+Requires-Dist: pandera
+Requires-Dist: python-dotenv
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: httpx; extra == "dev"
+Requires-Dist: ruff; extra == "dev"

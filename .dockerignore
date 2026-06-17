@@ -1,0 +1,29 @@
+# Ambiente / caches locais
+.venv/
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Não precisamos disso na imagem da API
+tests/
+notebooks/
+docs/
+mlruns/
+data/raw/
+.claude/
+.vscode/
+.idea/
+.env
+
+# Tooling do Ralph / artefatos de desenvolvimento
+scripts/
+tasks/
+image.png
+minha_parte.md
+req.md
+*.md
+!README.md
